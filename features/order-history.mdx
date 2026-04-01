@@ -1,0 +1,50 @@
+---
+title: "Order history"
+description: "View all your past purchases on CampusKart"
+---
+
+The Order History page shows every order you have placed on CampusKart, sorted with the most recent first. Access it by clicking **Orders** in the navbar.
+
+<Note>
+  Order IDs are full UUIDs in the database. Only the first 8 characters are displayed in the UI for readability (e.g., `a3f9c12b`).
+</Note>
+
+## Order list
+
+Each order in the list shows:
+
+- **Order ID** — first 8 characters of the order's UUID
+- **Date and time** — when the order was placed
+- **Total amount** — the sum of all items in the order
+- **Status badge** — current state of the order (see below)
+- **Item count** — how many distinct items were in the order
+
+## Expanding an order
+
+Click an order row to expand it and see a full itemized breakdown. Each item in the expanded view shows:
+
+- Item image
+- Title, category, and condition
+- Campus pickup location
+- Quantity
+- Unit price and line total (unit price × quantity)
+
+Click the row again to collapse it.
+
+## Order statuses
+
+<AccordionGroup>
+  <Accordion title="Completed (green)">
+    The order was successfully placed and recorded. This is the status assigned to all orders at the time of checkout on CampusKart.
+  </Accordion>
+  <Accordion title="Pending (yellow)">
+    The order has been created but is not yet finalized. You may see this status if an order is still being processed.
+  </Accordion>
+  <Accordion title="Cancelled (red)">
+    The order was cancelled after being placed.
+  </Accordion>
+</AccordionGroup>
+
+## Empty state
+
+If you haven't placed any orders yet, the page shows a "No orders yet" message. Head to Browse Listings to start shopping.

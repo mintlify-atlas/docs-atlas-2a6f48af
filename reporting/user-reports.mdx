@@ -1,0 +1,120 @@
+---
+title: "User reports"
+description: "SQL queries for analyzing seller activity, buyer behavior, and purchase frequency"
+---
+
+These queries draw from the `profiles`, `listings`, and `carts` tables to surface seller and buyer activity across the marketplace.
+
+---
+
+## Top sellers
+
+Returns the 10 users who have sold the most items, along with their total listing count and cumulative sales value. Use this to identify your most active and successful sellers.
+
+```sql
+SELECT
+  profiles.id,
+  profiles.full_name,
+  profiles.location,
+  COUNT(listings.id) as total_listings,
+  COUNT(CASE WHEN listings.status = 'sold' THEN 1 END) as items_sold,
+  SUM(listings.price) as total_sales_value
+FROM profiles
+LEFT JOIN listings ON profiles.id = listings.user_id
+GROUP BY profiles.id, profiles.full_name, profiles.location
+HAVING COUNT(listings.id) > 0
+ORDER BY items_sold DESC
+LIMIT 10;
+```
+
+| Column | Description |
+|---|---|
+| `id` | Unique profile identifier |
+| `full_name` | Seller's full name from the `profiles` table |
+| `location` | Seller's campus location |
+| `total_listings` | Total number of listings created by this seller (all statuses) |
+| `items_sold` | Number of listings with `status = 'sold'` |
+| `total_sales_value` | Sum of listing prices across all sold items |
+
+---
+
+## Active sellers
+
+Returns all sellers who currently have at least one active listing, ordered by active listing count descending. Use this to understand which sellers are most actively supplying the marketplace.
+
+```sql
+SELECT
+  profiles.id,
+  profiles.full_name,
+  profiles.location,
+  COUNT(listings.id) as active_listings,
+  AVG(listings.price) as avg_listing_price
+FROM profiles
+LEFT JOIN listings ON profiles.id = listings.user_id
+  AND listings.status = 'active'
+GROUP BY profiles.id, profiles.full_name, profiles.location
+HAVING COUNT(listings.id) > 0
+ORDER BY COUNT(listings.id) DESC;
+```
+
+| Column | Description |
+|---|---|
+| `id` | Unique profile identifier |
+| `full_name` | Seller's full name |
+| `location` | Seller's campus location |
+| `active_listings` | Number of listings currently in `status = 'active'` |
+| `avg_listing_price` | Average price across this seller's active listings |
+
+---
+
+## Top buyers
+
+Returns the 10 users who have spent the most in total across their cart history, including the number of distinct items purchased and their average item price.
+
+```sql
+SELECT
+  carts.user_id,
+  profiles.full_name,
+  COUNT(DISTINCT carts.listing_id) as items_purchased,
+  SUM(listings.price * carts.quantity) as total_spent,
+  AVG(listings.price) as avg_item_price
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+INNER JOIN profiles ON carts.user_id = profiles.id
+GROUP BY carts.user_id, profiles.full_name
+ORDER BY total_spent DESC
+LIMIT 10;
+```
+
+| Column | Description |
+|---|---|
+| `user_id` | Unique identifier of the buyer |
+| `full_name` | Buyer's full name from the `profiles` table |
+| `items_purchased` | Number of distinct listings added to cart by this buyer |
+| `total_spent` | Sum of `price × quantity` across all cart entries for this buyer |
+| `avg_item_price` | Average listing price across all items the buyer has carted |
+
+---
+
+## Purchase frequency
+
+Returns all users with cart activity, ordered by total cart entries descending. Use this to understand how often users engage with the marketplace and which users return most frequently.
+
+```sql
+SELECT
+  carts.user_id,
+  profiles.full_name,
+  COUNT(*) as purchase_count,
+  COUNT(DISTINCT DATE(carts.created_at)) as days_active
+FROM carts
+INNER JOIN profiles ON carts.user_id = profiles.id
+GROUP BY carts.user_id, profiles.full_name
+ORDER BY purchase_count DESC;
+```
+
+| Column | Description |
+|---|---|
+| `user_id` | Unique identifier of the buyer |
+| `full_name` | Buyer's full name |
+| `purchase_count` | Total number of cart entries created by this user |
+| `days_active` | Number of distinct calendar days on which this user added items to their cart |

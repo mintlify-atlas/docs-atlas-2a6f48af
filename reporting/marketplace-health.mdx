@@ -1,0 +1,215 @@
+---
+title: "Marketplace health"
+description: "SQL queries for platform-wide KPIs, category performance, cart activity, and data integrity"
+---
+
+These queries give a broad view of marketplace health — from a single-row platform summary to targeted data integrity checks. Run them regularly to monitor activity and catch constraint violations early.
+
+---
+
+## Marketplace overview dashboard
+
+Returns a single row of platform-wide KPIs. Use this as a quick top-line snapshot of the current state of CampusKart.
+
+```sql
+SELECT
+  (SELECT COUNT(*) FROM profiles) as total_users,
+  (SELECT COUNT(*) FROM listings WHERE status = 'active') as active_listings,
+  (SELECT COUNT(*) FROM listings WHERE status = 'sold') as sold_items,
+  (SELECT AVG(price) FROM listings WHERE status = 'active') as avg_listing_price,
+  (SELECT COUNT(DISTINCT user_id) FROM carts) as users_with_carts,
+  (SELECT SUM(price * quantity) FROM carts INNER JOIN listings ON carts.listing_id = listings.id) as total_cart_value;
+```
+
+| Column | Description |
+|---|---|
+| `total_users` | Total number of registered user profiles |
+| `active_listings` | Number of listings currently available for purchase |
+| `sold_items` | Total number of listings that have been sold |
+| `avg_listing_price` | Average price across all currently active listings |
+| `users_with_carts` | Number of distinct users who have items in their cart |
+| `total_cart_value` | Sum of `price × quantity` across all cart items (any listing status) |
+
+---
+
+## Category performance metrics
+
+Breaks down listing counts, sold counts, and average active pricing by category. The `sell_through_rate` column shows the percentage of listings in each category that have sold.
+
+```sql
+SELECT
+  listings.category,
+  COUNT(*) as total_listings,
+  COUNT(CASE WHEN listings.status = 'sold' THEN 1 END) as sold_count,
+  COUNT(CASE WHEN listings.status = 'active' THEN 1 END) as active_count,
+  ROUND(100.0 * COUNT(CASE WHEN listings.status = 'sold' THEN 1 END) / NULLIF(COUNT(*), 0), 2) as sell_through_rate,
+  AVG(CASE WHEN listings.status = 'active' THEN listings.price END) as avg_active_price
+FROM listings
+GROUP BY listings.category
+ORDER BY active_count DESC;
+```
+
+| Column | Description |
+|---|---|
+| `category` | Product category |
+| `total_listings` | Total listings in this category across all statuses |
+| `sold_count` | Number of sold listings in this category |
+| `active_count` | Number of currently active listings in this category |
+| `sell_through_rate` | Percentage of total listings that have sold (`sold_count / total_listings × 100`) |
+| `avg_active_price` | Average price across active listings in this category |
+
+---
+
+## Geographic distribution
+
+Groups listings by seller location, showing the number of listings, unique sellers, average price, and sold items per location. Use this to understand where marketplace activity is concentrated on campus.
+
+```sql
+SELECT
+  location,
+  COUNT(*) as sellers,
+  COUNT(DISTINCT user_id) as unique_sellers,
+  AVG(price) as avg_listing_price,
+  SUM(CASE WHEN status = 'sold' THEN 1 ELSE 0 END) as sold_items
+FROM listings
+GROUP BY location
+ORDER BY sellers DESC;
+```
+
+| Column | Description |
+|---|---|
+| `location` | Campus location label from the listing |
+| `sellers` | Total number of listings associated with this location |
+| `unique_sellers` | Number of distinct sellers who have listed from this location |
+| `avg_listing_price` | Average price across all listings at this location |
+| `sold_items` | Number of sold listings at this location |
+
+---
+
+## Current cart status
+
+Returns a single-row summary of all items currently sitting in active carts. Use this to gauge real-time purchase intent and potential near-term revenue.
+
+```sql
+SELECT
+  COUNT(*) as items_in_carts,
+  COUNT(DISTINCT user_id) as users_with_carts,
+  SUM(quantity) as total_quantity_in_carts,
+  SUM(listings.price * carts.quantity) as total_cart_value
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+WHERE listings.status = 'active';
+```
+
+| Column | Description |
+|---|---|
+| `items_in_carts` | Total number of cart line items referencing active listings |
+| `users_with_carts` | Number of distinct users with at least one active-listing cart item |
+| `total_quantity_in_carts` | Sum of all quantities across active-listing cart items |
+| `total_cart_value` | Sum of `price × quantity` for all active-listing cart items |
+
+---
+
+## Cart abandonment insights
+
+Returns users whose carts contain active-listing items that were added more than 7 days ago and have not been purchased. Ordered by potential sale value descending.
+
+```sql
+SELECT
+  carts.user_id,
+  profiles.full_name,
+  COUNT(carts.id) as items_in_cart,
+  SUM(listings.price * carts.quantity) as potential_sale_value,
+  MAX(carts.created_at) as last_updated
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+INNER JOIN profiles ON carts.user_id = profiles.id
+WHERE listings.status = 'active'
+  AND carts.created_at < NOW() - INTERVAL '7 days'
+GROUP BY carts.user_id, profiles.full_name
+ORDER BY potential_sale_value DESC;
+```
+
+| Column | Description |
+|---|---|
+| `user_id` | Unique identifier of the buyer |
+| `full_name` | Buyer's full name from the `profiles` table |
+| `items_in_cart` | Number of cart entries older than 7 days for this user |
+| `potential_sale_value` | Sum of `price × quantity` for those stale cart items |
+| `last_updated` | Most recent `created_at` timestamp among the user's stale cart items |
+
+---
+
+## Data integrity checks
+
+<Tip>
+Run these checks regularly. A non-empty result set indicates a constraint violation that should be investigated and resolved.
+</Tip>
+
+### Foreign key integrity — carts
+
+Identifies cart rows that reference a `listing_id` or `user_id` that no longer exists in their respective tables.
+
+```sql
+SELECT
+  carts.id,
+  carts.listing_id,
+  carts.user_id
+FROM carts
+WHERE carts.listing_id NOT IN (SELECT id FROM listings)
+   OR carts.user_id NOT IN (SELECT id FROM profiles);
+```
+
+### Foreign key integrity — listings
+
+Identifies listings whose `user_id` does not match any row in the `profiles` table.
+
+```sql
+SELECT
+  listings.id,
+  listings.user_id
+FROM listings
+WHERE listings.user_id NOT IN (SELECT id FROM profiles);
+```
+
+### Duplicate cart items
+
+Finds `(user_id, listing_id)` pairs that appear more than once in the `carts` table. Each combination should be unique.
+
+```sql
+SELECT
+  user_id,
+  listing_id,
+  COUNT(*) as duplicate_count
+FROM carts
+GROUP BY user_id, listing_id
+HAVING COUNT(*) > 1;
+```
+
+### Price validation
+
+Returns listings with a price of zero or below, which indicates invalid data.
+
+```sql
+SELECT
+  id,
+  title,
+  price,
+  category
+FROM listings
+WHERE price <= 0;
+```
+
+### Quantity validation
+
+Returns cart rows with a quantity of zero or below, which indicates invalid data.
+
+```sql
+SELECT
+  id,
+  user_id,
+  listing_id,
+  quantity
+FROM carts
+WHERE quantity <= 0;
+```

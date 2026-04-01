@@ -1,0 +1,94 @@
+---
+title: "Authentication"
+description: "How sign-up, sign-in, and session management work in CampusKart"
+---
+
+CampusKart uses Supabase Auth for all identity management. Authentication is required to use any part of the app — unauthenticated visitors see only the sign-in/sign-up form.
+
+## Sign up
+
+To create an account you need four pieces of information:
+
+- **Email** — your college email address
+- **Password** — your chosen password
+- **Full name** — displayed on your profile and listings
+- **Campus location** — shown on every listing you create (e.g. `CH1`, `DH3`, `North Block`)
+
+All four fields are required. Submitting the form creates both a Supabase Auth user and a corresponding `profiles` record in the database.
+
+## Sign in
+
+Sign in with your email address and password. If the credentials are correct, you're taken into the full app immediately.
+
+## Sign out
+
+Click the sign-out icon (logout button) at the right end of the navbar at any time. Your local session is cleared and you're returned to the authentication form.
+
+## Profile auto-creation
+
+When you sign up, CampusKart automatically inserts a row into the `profiles` table using the `full_name` and `location` you entered. You don't need to create or configure your profile separately — it's ready as soon as you land in the app.
+
+## Session persistence
+
+Your session is stored by Supabase and restored automatically when you reload the page or reopen the app. You don't need to sign in again between visits unless you explicitly sign out.
+
+## Auth states
+
+The app has three possible states on load:
+
+| State | What you see |
+|---|---|
+| `loading: true` | A loading indicator while the session is being restored |
+| Authenticated | The full CampusKart app (search, listings, cart, orders, profile) |
+| Unauthenticated | The sign-in / sign-up form |
+
+## AuthContext interface
+
+After a successful sign-in, the following values and methods are available throughout the app via `useAuth()`:
+
+```typescript
+interface AuthContextType {
+  user: User | null;
+  session: Session | null;
+  profile: Profile | null;
+  loading: boolean;
+  signUp: (email: string, password: string, fullName: string, location: string) => Promise<{ error: AuthError | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
+  signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+}
+```
+
+- `user` — the Supabase Auth user object, containing the user's UUID and email
+- `session` — the active session, including the access token used for authenticated requests
+- `profile` — the row from the `profiles` table for the signed-in user
+- `loading` — `true` while the session or profile is being fetched; `false` once resolved
+- `signUp` / `signIn` / `signOut` — auth actions that return any error that occurred
+- `refreshProfile` — re-fetches the `profiles` row from the database, useful after the user updates their profile
+
+## Profile type
+
+The `profile` field in `AuthContextType` is typed as:
+
+```typescript
+export type Profile = {
+  id: string;
+  full_name: string;
+  location: string;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+}
+```
+
+`id` matches the Supabase Auth user UUID. `phone` is optional and defaults to `null` until the user adds it from their profile page.
+
+<Info>
+  Call `refreshProfile()` after the user saves changes on their profile page to keep the in-memory `profile` value in sync with the database.
+</Info>
+
+## Row Level Security
+
+<Note>
+  All database tables in CampusKart are protected by Supabase Row Level Security (RLS). Every read and write operation requires an authenticated session. Unauthenticated requests — even direct API calls — cannot read or write any data in the `profiles`, `listings`, `carts`, `orders`, or `order_items` tables.
+</Note>

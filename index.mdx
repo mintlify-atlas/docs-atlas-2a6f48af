@@ -1,97 +1,78 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "CampusKart"
+description: "The campus marketplace where students buy and sell electronics, books, furniture, and more — all within their college community."
 ---
 
-## Setting up
+CampusKart is a peer-to-peer marketplace built for college students. Sign up with your campus email, post items you want to sell, and shop from fellow students — all in one place.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Create your account and post your first listing in minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Browse Listings" icon="magnifying-glass" href="/features/browse-listings">
+    Search, filter, and find items from students near you
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Sell an Item" icon="tag" href="/features/create-listing">
+    List your item with photos, price, and condition details
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Cart & Checkout" icon="cart-shopping" href="/features/cart-checkout">
+    Add items to your cart and complete your purchase
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How CampusKart works
 
-Everything you need to create world-class documentation.
+<Steps>
+  <Step title="Create your account">
+    Sign up with your email address and set up your campus profile with your name and location (e.g., dorm building or campus area).
+  </Step>
+  <Step title="Browse or list items">
+    Search the marketplace for items you need, or create a listing to sell something you no longer want. Categories include Electronics, Books, Furniture, Clothing, Sports, and more.
+  </Step>
+  <Step title="Add to cart">
+    Found something you like? Add it to your cart and adjust quantities before checkout.
+  </Step>
+  <Step title="Complete your purchase">
+    Proceed to checkout to place your order. Your order is saved to your history so you can reference it later. Coordinate pickup with the seller directly.
+  </Step>
+</Steps>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Key features
 
-## Need inspiration?
+<CardGroup cols={3}>
+  <Card title="Student authentication" icon="user-shield">
+    Secure sign-up and sign-in backed by Supabase Auth, with campus profile creation
+  </Card>
+  <Card title="Rich listing management" icon="list-check">
+    Post items with title, description, price, category, condition, location, and image URL
+  </Card>
+  <Card title="Powerful search & filters" icon="filter">
+    Filter by category, condition, and price range — sort by newest or price
+  </Card>
+  <Card title="Shopping cart" icon="basket-shopping">
+    Manage cart items with quantity controls before committing to checkout
+  </Card>
+  <Card title="Order history" icon="clock-rotate-left">
+    Full purchase history with itemized breakdowns per order
+  </Card>
+  <Card title="Seller dashboard" icon="chart-simple">
+    Manage your own listings, mark items as sold, and track your sales from your profile
+  </Card>
+</CardGroup>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+## Explore the docs
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="lock" href="/authentication">
+    How account creation and sign-in work in CampusKart
+  </Card>
+  <Card title="Data model" icon="database" href="/architecture/data-model">
+    Understand the tables, types, and relationships behind CampusKart
+  </Card>
+  <Card title="Database schema" icon="table" href="/architecture/database-schema">
+    Full schema with constraints, indexes, and migration history
+  </Card>
+  <Card title="SQL reports" icon="chart-bar" href="/reporting/overview">
+    Reporting queries for sales, inventory, and marketplace health
+  </Card>
+</CardGroup>

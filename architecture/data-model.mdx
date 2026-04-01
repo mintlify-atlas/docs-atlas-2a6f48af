@@ -1,0 +1,200 @@
+---
+title: "Data model"
+description: "Tables, types, and relationships in CampusKart's Supabase database"
+---
+
+## Overview
+
+CampusKart uses 5 tables in a Supabase PostgreSQL database: `profiles`, `listings`, `carts`, `orders`, and `order_items`. Each table maps to a TypeScript type generated from the database schema.
+
+---
+
+## Tables
+
+### profiles
+
+Stores public user profile data. Each row is linked 1:1 to a Supabase auth user.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `uuid` | PRIMARY KEY, FK → `auth.users.id` CASCADE DELETE | Matches the Supabase auth user UUID |
+| `full_name` | `text` | NOT NULL | User's display name |
+| `location` | `text` | NOT NULL | Campus or general location |
+| `phone` | `text` | nullable | Optional contact number |
+| `created_at` | `timestamptz` | DEFAULT `now()` | Row creation timestamp |
+| `updated_at` | `timestamptz` | DEFAULT `now()` | Last update timestamp |
+
+```typescript
+type Profile = {
+  id: string;
+  full_name: string;
+  location: string;
+  phone: string | null;
+  created_at: string;
+  updated_at: string;
+};
+```
+
+---
+
+### listings
+
+Represents items posted for sale by users.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `uuid` | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Auto-generated listing ID |
+| `user_id` | `uuid` | NOT NULL, FK → `profiles.id` CASCADE DELETE | The seller's profile ID |
+| `title` | `text` | NOT NULL | Listing headline |
+| `description` | `text` | NOT NULL | Full item description |
+| `price` | `numeric` | NOT NULL, CHECK `price >= 0` | Asking price |
+| `category` | `text` | NOT NULL | Item category |
+| `condition` | `text` | NOT NULL, DEFAULT `'used'` | Item condition |
+| `image_url` | `text` | NOT NULL | URL of the item image |
+| `location` | `text` | NOT NULL | Pickup location |
+| `status` | `text` | NOT NULL, DEFAULT `'active'`, CHECK `IN ('active', 'sold', 'inactive')` | Listing visibility state |
+| `created_at` | `timestamptz` | DEFAULT `now()` | Row creation timestamp |
+| `updated_at` | `timestamptz` | DEFAULT `now()` | Last update timestamp |
+
+```typescript
+type Listing = {
+  id: string;
+  user_id: string;
+  title: string;
+  description: string;
+  price: number;
+  category: string;
+  condition: string;
+  image_url: string;
+  location: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+};
+```
+
+---
+
+### carts
+
+Tracks items a user has added to their shopping cart. Each (user, listing) pair is unique — adding the same listing again increments `quantity`.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `uuid` | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Auto-generated cart item ID |
+| `user_id` | `uuid` | NOT NULL, FK → `profiles.id` CASCADE DELETE | The cart owner |
+| `listing_id` | `uuid` | NOT NULL, FK → `listings.id` CASCADE DELETE | The item in the cart |
+| `quantity` | `integer` | NOT NULL, DEFAULT `1`, CHECK `quantity > 0` | Number of units |
+| `created_at` | `timestamptz` | DEFAULT `now()` | Row creation timestamp |
+| `updated_at` | `timestamptz` | DEFAULT `now()` | Last update timestamp |
+
+```typescript
+type CartItem = {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  quantity: number;
+  created_at: string;
+  updated_at: string;
+};
+```
+
+---
+
+### orders
+
+A completed purchase transaction. Created at checkout and treated as immutable after insertion.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `uuid` | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Auto-generated order ID |
+| `user_id` | `uuid` | NOT NULL, FK → `profiles.id` CASCADE DELETE | The buyer |
+| `total_amount` | `numeric` | NOT NULL, CHECK `total_amount >= 0` | Sum of all order item totals |
+| `status` | `text` | NOT NULL, DEFAULT `'completed'`, CHECK `IN ('pending', 'completed', 'cancelled')` | Order lifecycle state |
+| `payment_method` | `text` | NOT NULL, DEFAULT `'direct'` | Payment method used |
+| `created_at` | `timestamptz` | DEFAULT `now()` | Row creation timestamp |
+| `updated_at` | `timestamptz` | DEFAULT `now()` | Last update timestamp |
+
+```typescript
+type Order = {
+  id: string;
+  user_id: string;
+  total_amount: number;
+  status: string;
+  payment_method: string;
+  created_at: string;
+  updated_at: string;
+};
+```
+
+---
+
+### order_items
+
+Individual line items within an order. Each row captures the price at the time of purchase.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| `id` | `uuid` | PRIMARY KEY, DEFAULT `gen_random_uuid()` | Auto-generated row ID |
+| `order_id` | `uuid` | NOT NULL, FK → `orders.id` CASCADE DELETE | The parent order |
+| `listing_id` | `uuid` | NOT NULL, FK → `listings.id` ON DELETE RESTRICT | The purchased listing |
+| `quantity` | `integer` | NOT NULL, DEFAULT `1`, CHECK `quantity > 0` | Units purchased |
+| `unit_price` | `numeric` | NOT NULL, CHECK `unit_price >= 0` | Price per unit at time of purchase |
+| `total_price` | `numeric` | NOT NULL, CHECK `total_price >= 0` | `unit_price × quantity` |
+| `created_at` | `timestamptz` | DEFAULT `now()` | Row creation timestamp |
+
+```typescript
+type OrderItem = {
+  id: string;
+  order_id: string;
+  listing_id: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  created_at: string;
+};
+```
+
+---
+
+## Relationships
+
+| Foreign key | References | On delete |
+|---|---|---|
+| `profiles.id` | `auth.users.id` | CASCADE |
+| `listings.user_id` | `profiles.id` | CASCADE |
+| `carts.user_id` | `profiles.id` | CASCADE |
+| `carts.listing_id` | `listings.id` | CASCADE |
+| `orders.user_id` | `profiles.id` | CASCADE |
+| `order_items.order_id` | `orders.id` | CASCADE |
+| `order_items.listing_id` | `listings.id` | RESTRICT |
+
+The `order_items.listing_id` foreign key uses `ON DELETE RESTRICT` rather than CASCADE — a listing cannot be deleted while it is referenced by an order, preserving the purchase record.
+
+---
+
+## Composite types
+
+These exported types extend the base row types with joined relations, used throughout the application when fetching data with Supabase's nested select syntax.
+
+```typescript
+// A cart row with its associated listing joined in
+type CartItemWithListing = CartItem & {
+  listings: Listing;
+};
+
+// An order item row with its associated listing joined in
+type OrderItemWithListing = OrderItem & {
+  listings: Listing;
+};
+
+// A full order with all its line items and their listings
+type OrderWithItems = Order & {
+  order_items: OrderItemWithListing[];
+};
+
+// A listing with its seller's profile joined in
+type ListingWithProfile = Listing & {
+  profiles: Profile;
+};
+```

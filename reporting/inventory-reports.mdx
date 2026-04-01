@@ -1,0 +1,96 @@
+---
+title: "Inventory reports"
+description: "SQL queries for monitoring active listings, pricing, and item conditions"
+---
+
+These queries operate on the `listings` table (joined with `profiles` where seller information is needed) and are filtered to `status = 'active'` unless otherwise noted.
+
+---
+
+## Active listings
+
+Returns the 20 cheapest active listings, ordered by price ascending. This surfaces the lowest-priced items currently available on the marketplace — useful for monitoring affordability and spotting potentially underpriced items.
+
+```sql
+SELECT
+  id,
+  title,
+  price,
+  category,
+  condition,
+  location,
+  created_at
+FROM listings
+WHERE status = 'active'
+ORDER BY price ASC
+LIMIT 20;
+```
+
+| Column | Description |
+|---|---|
+| `id` | Unique listing identifier |
+| `title` | Listing title as entered by the seller |
+| `price` | Listed price |
+| `category` | Product category |
+| `condition` | Item condition (e.g. New, Like New, Good, Fair) |
+| `location` | Seller's campus location |
+| `created_at` | Timestamp when the listing was created |
+
+---
+
+## High-value products
+
+Returns the 20 most expensive active listings, joined with the seller's name from the `profiles` table. Use this to review premium listings and verify that high-value items are listed by legitimate sellers.
+
+```sql
+SELECT
+  listings.id,
+  listings.title,
+  listings.price,
+  listings.category,
+  listings.condition,
+  listings.location,
+  profiles.full_name as seller_name
+FROM listings
+INNER JOIN profiles ON listings.user_id = profiles.id
+WHERE listings.status = 'active'
+ORDER BY listings.price DESC
+LIMIT 20;
+```
+
+| Column | Description |
+|---|---|
+| `id` | Unique listing identifier |
+| `title` | Listing title |
+| `price` | Listed price (highest first) |
+| `category` | Product category |
+| `condition` | Item condition |
+| `location` | Seller's campus location |
+| `seller_name` | Full name of the seller (`profiles.full_name`) |
+
+---
+
+## Products by condition
+
+Groups all active listings by their condition value and computes pricing statistics for each group, ordered by listing count descending. Use this to understand what condition mix is available and whether pricing aligns with condition.
+
+```sql
+SELECT
+  condition,
+  COUNT(*) as count,
+  AVG(price) as avg_price,
+  MIN(price) as min_price,
+  MAX(price) as max_price
+FROM listings
+WHERE status = 'active'
+GROUP BY condition
+ORDER BY count DESC;
+```
+
+| Column | Description |
+|---|---|
+| `condition` | Item condition label |
+| `count` | Number of active listings with this condition |
+| `avg_price` | Average price across listings with this condition |
+| `min_price` | Lowest price among listings with this condition |
+| `max_price` | Highest price among listings with this condition |

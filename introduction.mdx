@@ -1,0 +1,66 @@
+---
+title: "Introduction"
+description: "CampusKart — a college marketplace for students to buy and sell items within their campus community"
+---
+
+CampusKart is a peer-to-peer marketplace built specifically for college students. It lets members of the same campus community list items for sale, browse what others are selling, add items to a cart, and place orders — all within a trusted, student-only environment.
+
+## The problem it solves
+
+General-purpose marketplaces like Facebook Marketplace or Craigslist are noisy, impersonal, and carry safety risks. Students selling a used textbook or a mini-fridge have no easy way to reach buyers who are actually nearby and familiar with their campus context.
+
+CampusKart solves this by scoping the marketplace to a single campus community. Every user signs up with a campus location, listings display that location, and buyers know the seller is just across campus.
+
+## Core capabilities
+
+- **Listings** — Create, browse, filter, and manage item listings with title, description, price, category, condition, location, and an optional image.
+- **Cart** — Add listings to a cart, adjust quantities, and review items before purchasing.
+- **Orders** — Place orders from the cart and view full order history with line-item details.
+- **Profile** — Each account has a profile with your full name, campus location, and optional phone number.
+- **Reporting** — SQL analytics queries for tracking sales, inventory, user activity, and marketplace health metrics.
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend framework | React 18 |
+| Language | TypeScript |
+| Build tool | Vite |
+| Styling | Tailwind CSS |
+| Backend / Auth | Supabase |
+| Database | Supabase (PostgreSQL) |
+
+Supabase handles both authentication (email/password sign-up and sign-in) and the relational database, with Row Level Security enforcing that only authenticated users can read or write data.
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Sign up, browse listings, create a listing, and place your first order in under 5 minutes.
+  </Card>
+  <Card title="Browse listings" icon="magnifying-glass" href="/features/browse-listings">
+    Filter the marketplace by category, condition, and price range to find exactly what you need.
+  </Card>
+  <Card title="Create a listing" icon="plus" href="/features/create-listing">
+    List an item for sale with photos, pricing, and condition details.
+  </Card>
+  <Card title="Data model" icon="database" href="/architecture/data-model">
+    Understand the five database tables that power CampusKart.
+  </Card>
+</CardGroup>
+
+## Database tables
+
+CampusKart's Supabase database contains five tables:
+
+| Table | Purpose |
+|---|---|
+| `profiles` | One record per user. Stores `full_name`, `location`, and optional `phone`. Created automatically on sign-up. |
+| `listings` | Every item listed for sale. Linked to a seller via `user_id`. Carries category, condition, price, status, and location. |
+| `carts` | Rows representing items a user has added to their cart. Each row links a `user_id` to a `listing_id` with a `quantity`. |
+| `orders` | A completed purchase. Stores `total_amount`, `status`, and `payment_method` for a given `user_id`. |
+| `order_items` | Line items belonging to an order. Each row records the `listing_id`, `quantity`, `unit_price`, and `total_price` at the time of purchase. |
+
+<Note>
+  Listings have a `status` field. Only listings with an `active` status appear in search results. When a listing is sold or removed, its status changes accordingly.
+</Note>

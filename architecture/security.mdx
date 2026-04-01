@@ -1,0 +1,96 @@
+---
+title: "Security & access control"
+description: "Row Level Security policies that control data access in CampusKart"
+---
+
+CampusKart uses Supabase [Row Level Security (RLS)](https://supabase.com/docs/guides/database/postgres/row-level-security) on all tables. RLS is enabled at the database level, meaning every query — regardless of where it originates — is subject to these policies.
+
+<Note>
+These policies are enforced at the database level. Even if client-side code is modified or the Supabase client is used directly, data access restrictions remain in place.
+</Note>
+
+All policies target the `authenticated` role. Unauthenticated requests cannot read or write any table.
+
+---
+
+## profiles
+
+| Operation | Policy | Condition |
+|---|---|---|
+| SELECT | Anyone can view profiles | `true` (any authenticated user) |
+| INSERT | Users can insert their own profile | `auth.uid() = id` |
+| UPDATE | Users can update their own profile | `auth.uid() = id` |
+
+Users can read every profile row, which allows the app to display seller information on listings. Write access is restricted to the authenticated user's own row.
+
+---
+
+## listings
+
+| Operation | Policy | Condition |
+|---|---|---|
+| SELECT | Anyone can view active listings | `status = 'active' OR user_id = auth.uid()` |
+| INSERT | Users can create their own listings | `auth.uid() = user_id` |
+| UPDATE | Users can update their own listings | `auth.uid() = user_id` |
+| DELETE | Users can delete their own listings | `auth.uid() = user_id` |
+
+<Tip>
+The SELECT policy uses a composite condition: `status = 'active' OR user_id = auth.uid()`. This means sellers always have visibility into their own listings regardless of status — including `sold` and `inactive` items — while buyers only see `active` listings from other users.
+</Tip>
+
+---
+
+## carts
+
+| Operation | Policy | Condition |
+|---|---|---|
+| SELECT | Users can view own cart | `auth.uid() = user_id` |
+| INSERT | Users can add to own cart | `auth.uid() = user_id` |
+| UPDATE | Users can update own cart items | `auth.uid() = user_id` |
+| DELETE | Users can remove from own cart | `auth.uid() = user_id` |
+
+Cart data is fully private. A user can only see and modify their own cart rows.
+
+---
+
+## orders
+
+| Operation | Policy | Condition |
+|---|---|---|
+| SELECT | Users can view own orders | `auth.uid() = user_id` |
+| INSERT | Users can create orders for themselves | `auth.uid() = user_id` |
+
+There is no UPDATE policy on `orders`. Orders are treated as immutable after creation; any status changes must go through application-level logic.
+
+---
+
+## order_items
+
+| Operation | Policy | Condition |
+|---|---|---|
+| SELECT | Users can view own order items | Order's `user_id` matches `auth.uid()` (via subquery) |
+| INSERT | Users can insert items into their own orders | Order's `user_id` matches `auth.uid()` (via subquery) |
+
+Because `order_items` does not have a direct `user_id` column, the policies use an `EXISTS` subquery against the `orders` table to verify ownership:
+
+```sql
+-- SELECT policy
+USING (
+  EXISTS (
+    SELECT 1 FROM orders
+    WHERE orders.id = order_items.order_id
+    AND orders.user_id = auth.uid()
+  )
+);
+
+-- INSERT policy
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM orders
+    WHERE orders.id = order_items.order_id
+    AND orders.user_id = auth.uid()
+  )
+);
+```
+
+This ensures a user cannot insert `order_items` that reference an order they do not own, even if they know the `order_id`.

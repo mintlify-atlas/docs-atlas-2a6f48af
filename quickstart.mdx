@@ -1,80 +1,75 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get up and running on CampusKart in under 5 minutes"
 ---
 
-## Get started in three steps
+Follow these steps to create an account, find items, list something for sale, and place your first order.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Sign up">
+    Open the CampusKart app. You'll see the authentication form. Select **Create Account** and fill in:
 
-### Step 1: Set up your local environment
+    - **Email** — use your college email address (e.g. `you@college.edu`)
+    - **Password** — your chosen password
+    - **Full name** — your name as it will appear on your listings and profile
+    - **Campus location** — the area of campus you're based in (see the tip below)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Click **Create Account**. If there are no errors, you'll be signed in immediately.
 
-### Step 2: Deploy your changes
+    <Tip>
+      Enter your campus location as a short, recognizable identifier such as `CH1`, `DH3`, or `North Block`. This value appears directly on every listing you create, so buyers can see at a glance how close to them you are. You can update it later from your profile page.
+    </Tip>
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Complete your profile">
+    When you sign up, a profile record is created automatically with the `full_name` and `location` you provided. No extra steps are required.
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    To add or change your phone number, navigate to your **Profile** page from the navbar. Phone number is optional and is used only as a secondary contact method for buyers.
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Browse listings">
+    Go to the **Browse** page. All active listings load by default, showing each item's title, price, condition, category, and the seller's campus location.
 
-### Step 3: Go live
+    Use the filter panel to narrow results:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    | Filter | Options |
+    |---|---|
+    | Category | Electronics, Books, Furniture, Clothing, Sports, Other |
+    | Condition | New, Like New, Good, Fair |
+    | Price range | Minimum and maximum price |
 
-## Next steps
+    Filters can be combined. Click any listing card to see its full details.
+  </Step>
 
-Now that you have your docs running, explore these key features:
+  <Step title="Create a listing">
+    Navigate to **Sell** in the navbar. Fill in the following fields:
 
-<CardGroup cols={2}>
+    | Field | Required | Notes |
+    |---|---|---|
+    | Title | Yes | Short, descriptive name for the item |
+    | Description | Yes | Condition details, reason for selling, etc. |
+    | Price | Yes | In your local currency |
+    | Category | Yes | Choose from the six available categories |
+    | Condition | Yes | Accurately reflects the item's state |
+    | Location | Yes | Defaults to your profile location; can be overridden |
+    | Image URL | No | Direct link to a hosted image of the item |
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+    Submit the form. Your listing becomes active immediately and will appear in search results for other students.
+  </Step>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+  <Step title="Add to cart and check out">
+    From any listing's detail page, click **Add to Cart**. The item is added to your cart with a quantity of 1.
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+    Go to the **Cart** page to:
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+    - Review all items in your cart
+    - Adjust quantities
+    - Remove individual items
 
-</CardGroup>
+    When you're ready, click **Proceed to Checkout**. The order is placed immediately in one step.
 
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+    <Note>
+      After checkout, the order appears in your **Order History** page with the full list of items purchased, individual unit prices, and the order total. Each line item records the price at the time of purchase, so the history is accurate even if a listing's price changes later.
+    </Note>
+  </Step>
+</Steps>

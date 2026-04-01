@@ -1,0 +1,86 @@
+---
+title: "Sales reports"
+description: "SQL queries for analyzing order volume, revenue, and sales by category"
+---
+
+These queries aggregate data from the `carts` and `listings` tables. Sales figures are derived from cart records joined to listings with a status of `'sold'`.
+
+---
+
+## Total orders report
+
+Returns a single-row summary of all completed sales across the entire marketplace — useful as a top-line KPI snapshot.
+
+```sql
+SELECT
+  COUNT(DISTINCT DATE(carts.created_at)) as total_order_days,
+  COUNT(DISTINCT carts.user_id) as total_customers,
+  SUM(listings.price * carts.quantity) as total_sales_value,
+  AVG(listings.price * carts.quantity) as avg_order_value
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+WHERE listings.status = 'sold';
+```
+
+| Column | Description |
+|---|---|
+| `total_order_days` | Number of distinct calendar days on which at least one sale occurred |
+| `total_customers` | Number of unique buyers who have purchased a sold listing |
+| `total_sales_value` | Sum of `price × quantity` across all sold cart items |
+| `avg_order_value` | Average `price × quantity` per cart line item for sold listings |
+
+---
+
+## Daily sales report
+
+Breaks down sales activity by calendar date, ordered from most recent to oldest. Use this to spot daily trends or identify peak selling days.
+
+```sql
+SELECT
+  DATE(carts.created_at) as sale_date,
+  COUNT(DISTINCT carts.user_id) as customers,
+  COUNT(*) as items_sold,
+  SUM(listings.price * carts.quantity) as daily_sales
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+WHERE listings.status = 'sold'
+GROUP BY DATE(carts.created_at)
+ORDER BY sale_date DESC;
+```
+
+| Column | Description |
+|---|---|
+| `sale_date` | Calendar date of the cart activity |
+| `customers` | Number of unique buyers who added sold items on that date |
+| `items_sold` | Total number of cart line items for sold listings on that date |
+| `daily_sales` | Sum of `price × quantity` for all sold items on that date |
+
+---
+
+## Sales by category report
+
+Aggregates sold listings by category, ordered by total revenue descending. Useful for understanding which product categories drive the most value on campus.
+
+```sql
+SELECT
+  listings.category,
+  COUNT(*) as items_sold,
+  SUM(listings.price * carts.quantity) as category_sales,
+  AVG(listings.price) as avg_price,
+  MIN(listings.price) as min_price,
+  MAX(listings.price) as max_price
+FROM carts
+INNER JOIN listings ON carts.listing_id = listings.id
+WHERE listings.status = 'sold'
+GROUP BY listings.category
+ORDER BY category_sales DESC;
+```
+
+| Column | Description |
+|---|---|
+| `category` | The listing category (e.g. Textbooks, Electronics) |
+| `items_sold` | Number of sold cart line items in this category |
+| `category_sales` | Total revenue (`price × quantity`) from sold items in this category |
+| `avg_price` | Average listing price across sold items in this category |
+| `min_price` | Lowest listing price among sold items in this category |
+| `max_price` | Highest listing price among sold items in this category |

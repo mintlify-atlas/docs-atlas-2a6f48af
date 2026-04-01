@@ -1,0 +1,81 @@
+{
+  "projectType": "saas",
+  "projectName": "CampusKart",
+  "projectDescription": "A college marketplace web app where students can buy and sell items like electronics, books, and furniture directly within their campus community.",
+  "theme": "almond",
+  "primaryColor": "#7c7c7c",
+  "lightColor": "#040404",
+  "darkColor": "#c5c5c5",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/browse-listings",
+              "features/create-listing",
+              "features/cart-checkout",
+              "features/order-history",
+              "features/profile"
+            ]
+          },
+          {
+            "group": "Database & Architecture",
+            "pages": [
+              "architecture/data-model",
+              "architecture/database-schema",
+              "architecture/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reporting",
+        "groups": [
+          {
+            "group": "SQL Reports",
+            "pages": [
+              "reporting/overview",
+              "reporting/sales-reports",
+              "reporting/inventory-reports",
+              "reporting/user-reports",
+              "reporting/marketplace-health"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Student authentication with profile creation (name, campus location, phone)",
+    "Create and manage product listings with category, condition, price, and image",
+    "Search and filter listings by category, condition, and price range",
+    "Shopping cart with quantity management and checkout flow",
+    "Order history with itemized purchase records",
+    "Row-level security via Supabase ensuring users only edit their own data",
+    "SQL reporting queries for sales, inventory, and marketplace health metrics"
+  ],
+  "publicApiSurface": [
+    "supabase.from('profiles').select/insert/update",
+    "supabase.from('listings').select/insert/update/delete",
+    "supabase.from('carts').select/insert/update/delete",
+    "supabase.from('orders').select/insert",
+    "supabase.from('order_items').select/insert",
+    "supabase.auth.signUp(email, password)",
+    "supabase.auth.signInWithPassword(email, password)",
+    "supabase.auth.signOut()",
+    "useAuth() — React context hook for user/session/profile state",
+    "useCart() — React context hook for cart state and operations",
+    "AuthProvider, CartProvider — React context providers"
+  ]
+}
